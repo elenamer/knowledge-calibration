@@ -208,6 +208,9 @@ def get_confidence_estimates(
     # Load the raw instance-level results
     path_to_model_scores = f"{path}/{model}/scores.json"
     results = pd.read_json(path_to_model_scores, orient="records", lines=True)
+    
+    results["instance"]=results["instance_index"]
+    del results["instance_index"]
 
     # Sentence-level log-likelihood per instance and answer option
     results["pll_scores"] = results.apply(

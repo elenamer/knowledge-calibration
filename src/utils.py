@@ -37,6 +37,10 @@ def reduced_scores(
 
     sentence_level_log_likelihoods = []
     for i in range(len(scores)):
+        # Some models do not return a <|endoftext|> token, so the indices need to be adjusted by -1
+        if len(combined[i]) == len(scores[i]):
+            combined[i] = [x - 1 for x in combined[i]]
+
         scores_to_reduce = [scores[i][j] for j in combined[i]]
         sentence_level_log_likelihood = sum(scores_to_reduce) if reduction == "sum" else np.mean(scores_to_reduce)
         sentence_level_log_likelihoods.append(sentence_level_log_likelihood)
