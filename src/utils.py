@@ -7,6 +7,7 @@ from typing import Optional, Tuple, List, Union
 
 from lm_pub_quiz import Evaluator, Dataset
 from scipy.special import softmax
+from transformers import AutoConfig
 
 from src.metrics import adaptive_calibration_error, weighted_average
 
@@ -242,7 +243,21 @@ def get_model_scores(
     output_path = f"../../scores/BEAR/{model_id.split('/')[-1]}"
     file_path = f"{output_path}/scores.json"
 
-    evaluator = Evaluator.from_model(model=model_id, model_type=model_type, device=device)
+    # Transformers 5.x may not map Mistral3Config to AutoModelForCausalLM.
+    # For Mistral models, load a compatible class manually and pass the model object.
+    config = AutoConfig.from_pretrained(model_id)
+    if config.__class__.__name__ == "Mistral3Config":
+        from transformers.models.mistral3.modeling_mistral3 import Mistral3ForConditionalGeneration
+
+        model = Mistral3ForConditionalGeneration.from_pretrained(
+            model_id,
+            return_dict=True,
+            device_map=device,
+        )
+        evaluator = Evaluator.from_model(model=model, model_type=model_type, device=device)
+    else:
+        evaluator = Evaluator.from_model(model=model_id, model_type=model_type, device=device)
+
     bear = Dataset.from_path(path_to_data)
     results = pd.DataFrame()
 
