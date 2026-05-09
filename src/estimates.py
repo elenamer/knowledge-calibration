@@ -253,7 +253,7 @@ def get_confidence_estimates(
     )
 
     # Load and merge domain metadata
-    with open("../../data/relation_info.json") as f:
+    with open("data/relation_info.json") as f:
         domain_data = json.load(f)
     domain_df = pd.DataFrame.from_dict(domain_data, orient="index").reset_index()
     domain_df.columns = ["relation", "domains"]
