@@ -179,13 +179,17 @@ def semantic_entropy_confidence(
                     if fail:
                         semantic_conf = 0.0
                     else:
-                        subset = group[group["predicted_index"] == pred_idx]
 
-                        probs = subset["predicted_index"].value_counts(normalize=True).values
+                        probs = []
+                        for ind in group["predicted_index"].unique():
+                            conf = group.loc[group["predicted_index"] == ind, "base_conf"].mean()
+                            probs.append(conf)
 
+                        probs = probs / np.sum(probs)
                         entropy = -np.sum(probs * np.log(probs + 1e-12))
 
-                        k = len(np.unique(subset["predicted_index"]))
+                        subset = group[group["predicted_index"] == pred_idx]
+                        k = len(np.unique(group["predicted_index"]))
 
                         if k <= 1:
                             # only one semantic label: maximum confidence
@@ -203,13 +207,17 @@ def semantic_entropy_confidence(
                 pred_idx, _, _ = aggregate(group, strategy=strategy)
 
                 semantic_conf = 0.0
-                subset = group[group["predicted_index"] == pred_idx]
+                
+                probs = []
+                for ind in group["predicted_index"].unique():
+                    conf = group.loc[group["predicted_index"] == ind, "base_conf"].mean()
+                    probs.append(conf)
 
-                probs = subset["predicted_index"].value_counts(normalize=True).values
+                probs = probs / np.sum(probs)
 
                 entropy = -np.sum(probs * np.log(probs + 1e-12))
 
-                k = len(np.unique(subset["predicted_index"]))
+                k = len(np.unique(group["predicted_index"]))
 
                 if k <= 1:
                     semantic_conf = 1.0
